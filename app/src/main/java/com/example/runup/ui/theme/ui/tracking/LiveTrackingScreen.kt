@@ -17,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.example.runup.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -133,7 +135,14 @@ fun LiveTrackingScreen(
             }
 
             uiState.summary?.let { summary ->
-                SummaryDialog(summary = summary, onDismiss = viewModel::dismissSummary)
+                SummaryDialog(
+                    summary = summary,
+                    saveMessage = uiState.saveMessage,
+                    isSaving = uiState.isSaving,
+                    isSaveError = uiState.isSaveError,
+                    onRetrySave = viewModel::retrySave,
+                    onDismiss = viewModel::dismissSummary
+                )
             }
         }
     }
@@ -453,11 +462,23 @@ private fun PermissionBanner(onRequestPermission: () -> Unit, modifier: Modifier
 }
 
 @Composable
-private fun SummaryDialog(summary: TrackingSummaryUi, onDismiss: () -> Unit) {
+private fun SummaryDialog(
+    summary: TrackingSummaryUi,
+    saveMessage: Int?,
+    isSaving: Boolean,
+    isSaveError: Boolean,
+    onRetrySave: () -> Unit,
+    onDismiss: () -> Unit
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = onDismiss) { Text("Listo") }
+        },
+        dismissButton = if (isSaveError) {
+            { TextButton(onClick = onRetrySave) { Text(stringResource(R.string.tracking_save_retry)) } }
+        } else {
+            null
         },
         title = { Text("Actividad finalizada") },
         text = {
@@ -466,6 +487,19 @@ private fun SummaryDialog(summary: TrackingSummaryUi, onDismiss: () -> Unit) {
                 SummaryRow("Duración", summary.duration)
                 SummaryRow("Ritmo medio", "${summary.pace} min/km")
                 SummaryRow("Calorías estimadas", "${summary.calories} kcal")
+                saveMessage?.let { message ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (isSaving) {
+                            CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                        }
+                        Text(
+                            text = stringResource(message),
+                            fontSize = 13.sp,
+                            color = if (isSaveError) Color(0xFFF43F5E) else Color(0xFF0F766E)
+                        )
+                    }
+                }
             }
         }
     )

@@ -3,11 +3,19 @@ package com.example.runup.ui.theme.ui.viewmodels
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.runup.R
+import com.example.runup.RunUpApplication
 import com.example.runup.data.tracking.TrackingRepository
 import com.example.runup.data.tracking.TrackingSnapshot
 import com.example.runup.data.tracking.TrackingStatus
+import com.example.runup.domain.model.AppError
+import com.example.runup.domain.model.DataResult
 import com.example.runup.domain.model.LocationPoint
+import com.example.runup.domain.model.TrainingActivityDraft
+import com.example.runup.domain.model.TrainingMetrics
+import com.example.runup.domain.model.UserProfile
 import com.example.runup.service.TrackingService
+import com.example.runup.ui.theme.ui.common.ErrorMessages
 import com.example.runup.ui.theme.ui.common.formatCalories
 import com.example.runup.ui.theme.ui.common.formatDistanceKm
 import com.example.runup.ui.theme.ui.common.formatDuration
@@ -15,13 +23,14 @@ import com.example.runup.ui.theme.ui.common.formatMet
 import com.example.runup.ui.theme.ui.common.formatPace
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Instant
 import java.util.Locale
-
 
 data class RoutePoint(
     val latitude: Double,
@@ -45,30 +54,49 @@ data class LiveTrackingUiState(
     val gpsActive: Boolean = false,
     val accuracyLabel: String? = null,
     val route: List<RoutePoint> = emptyList(),
-    val summary: TrackingSummaryUi? = null
+    val summary: TrackingSummaryUi? = null,
+    val saveMessage: Int? = null,
+    val isSaving: Boolean = false,
+    val isSaveError: Boolean = false
 )
-
 
 class LiveTrackingViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = TrackingRepository.get(application)
+    private val container = (application as RunUpApplication).container
+    private val bodyWeightKg = MutableStateFlow(UserProfile.DEFAULT_WEIGHT_KG)
+    private val saveStatus = MutableStateFlow<SaveStatus>(SaveStatus.Idle)
+    private var savedSessionKey: String? = null
 
     val uiState = combine(
         repository.snapshot,
         repository.route,
-        tickerFlow()
-    ) { snapshot, route, now ->
-        snapshot.toUiState(route, now)
+        tickerFlow(),
+        bodyWeightKg,
+        saveStatus
+    ) { snapshot, route, now, weightKg, status ->
+        snapshot.toUiState(route, now, weightKg).withSaveStatus(status)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = repository.snapshot.value.toUiState(
             route = repository.route.value,
-            now = System.currentTimeMillis()
+            now = System.currentTimeMillis(),
+            weightKg = bodyWeightKg.value
         )
     )
 
+    init {
+        viewModelScope.launch { refreshBodyWeight() }
+        viewModelScope.launch {
+            repository.snapshot.collect { snapshot ->
+                if (snapshot.status == TrackingStatus.FINISHED) saveFinishedSession(snapshot)
+            }
+        }
+    }
+
     fun startTracking() {
+        saveStatus.value = SaveStatus.Idle
         viewModelScope.launch {
             if (repository.snapshot.value.status == TrackingStatus.IDLE) {
                 repository.startSession()
@@ -103,14 +131,91 @@ class LiveTrackingViewModel(application: Application) : AndroidViewModel(applica
         viewModelScope.launch { repository.discardInterrupted() }
     }
 
+    fun retrySave() {
+        val snapshot = repository.snapshot.value
+        val key = sessionKey(snapshot) ?: return
+        if (snapshot.status != TrackingStatus.FINISHED || saveStatus.value == SaveStatus.Saving) return
+        viewModelScope.launch { upload(snapshot, key) }
+    }
+
     fun dismissSummary() {
+        saveStatus.value = SaveStatus.Idle
         viewModelScope.launch { repository.resetToIdle() }
     }
+
+    private fun saveFinishedSession(snapshot: TrackingSnapshot) {
+        val key = sessionKey(snapshot) ?: return
+        if (key == savedSessionKey) return
+        savedSessionKey = key
+        viewModelScope.launch { upload(snapshot, key) }
+    }
+
+    private suspend fun upload(snapshot: TrackingSnapshot, key: String) {
+        saveStatus.value = SaveStatus.Saving
+        val startedAt = snapshot.startedAtEpochMillis
+        val endedAt = snapshot.endedAtEpochMillis
+        val elapsedSeconds = if (endedAt != null) snapshot.elapsedMillis(endedAt) / 1_000 else 0L
+        if (startedAt == null || elapsedSeconds <= 0) {
+            saveStatus.value = SaveStatus.Failed(AppError.InvalidTrainingDates)
+            return
+        }
+        val weightKg = refreshBodyWeight()
+        val met = MetEstimator.met(speedKmh(snapshot.distanceMeters, elapsedSeconds))
+        val draft = TrainingActivityDraft(
+            startedAt = Instant.ofEpochMilli(startedAt),
+            metrics = TrainingMetrics(
+                distanceMeters = snapshot.distanceMeters,
+                durationSeconds = elapsedSeconds,
+                paceSecondsPerKm = paceSecondsPerKm(snapshot.distanceMeters, elapsedSeconds),
+                met = met,
+                calories = MetEstimator.calories(met, elapsedSeconds, weightKg)
+            ),
+            route = repository.route.value
+        )
+        val result = container.trainingRepository.saveActivity(key, draft)
+        saveStatus.value = when {
+            result is DataResult.Success -> SaveStatus.Saved
+            result is DataResult.Failure && result.error == AppError.Timeout -> SaveStatus.Queued
+            result is DataResult.Failure -> SaveStatus.Failed(result.error)
+            else -> SaveStatus.Idle
+        }
+    }
+
+    private suspend fun refreshBodyWeight(): Double {
+        val result = container.profileRepository.getProfile()
+        if (result is DataResult.Success) bodyWeightKg.value = result.data.weightKg
+        return bodyWeightKg.value
+    }
+
+    private fun sessionKey(snapshot: TrackingSnapshot): String? {
+        val startedAt = snapshot.startedAtEpochMillis ?: return null
+        val sessionId = snapshot.sessionId ?: return null
+        return "session-$startedAt-$sessionId"
+    }
+
+    private sealed interface SaveStatus {
+        data object Idle : SaveStatus
+        data object Saving : SaveStatus
+        data object Saved : SaveStatus
+        data object Queued : SaveStatus
+        data class Failed(val error: AppError) : SaveStatus
+    }
+
+    private fun LiveTrackingUiState.withSaveStatus(status: SaveStatus): LiveTrackingUiState =
+        when (status) {
+            SaveStatus.Idle -> this
+            SaveStatus.Saving -> copy(saveMessage = R.string.tracking_save_saving, isSaving = true)
+            SaveStatus.Saved -> copy(saveMessage = R.string.tracking_save_done)
+            SaveStatus.Queued -> copy(saveMessage = R.string.tracking_save_queued)
+            is SaveStatus.Failed -> copy(
+                saveMessage = ErrorMessages.forError(status.error),
+                isSaveError = true
+            )
+        }
 }
 
 private const val GPS_STALE_MILLIS = 10_000L
 private const val MIN_DISTANCE_FOR_PACE_METERS = 30.0
-private const val DEFAULT_BODY_WEIGHT_KG = 70.0
 
 private fun tickerFlow(): Flow<Long> = flow {
     while (true) {
@@ -121,11 +226,12 @@ private fun tickerFlow(): Flow<Long> = flow {
 
 private fun TrackingSnapshot.toUiState(
     route: List<LocationPoint>,
-    now: Long
+    now: Long,
+    weightKg: Double
 ): LiveTrackingUiState {
     val elapsedSeconds = elapsedMillis(now) / 1_000
     val met = MetEstimator.met(speedKmh(distanceMeters, elapsedSeconds))
-    val calories = MetEstimator.calories(met, elapsedSeconds)
+    val calories = MetEstimator.calories(met, elapsedSeconds, weightKg)
     val pace = paceSecondsPerKm(distanceMeters, elapsedSeconds)
 
     val gpsActive = status == TrackingStatus.RECORDING &&
@@ -167,7 +273,6 @@ private fun speedKmh(distanceMeters: Double, elapsedSeconds: Long): Double {
     return (distanceMeters / 1_000.0) / (elapsedSeconds / 3_600.0)
 }
 
-
 private object MetEstimator {
 
     fun met(speedKmh: Double): Double = when {
@@ -180,6 +285,6 @@ private object MetEstimator {
         else -> 11.8
     }
 
-    fun calories(met: Double, elapsedSeconds: Long): Double =
-        met * 3.5 * DEFAULT_BODY_WEIGHT_KG / 200.0 * (elapsedSeconds / 60.0)
+    fun calories(met: Double, elapsedSeconds: Long, weightKg: Double): Double =
+        met * 3.5 * weightKg / 200.0 * (elapsedSeconds / 60.0)
 }
