@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "867130850859",
+    "project_id": "runup-994b4",
+    "storage_bucket": "runup-994b4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:867130850859:android:c23d562095ac037fdb746e",
+        "android_client_info": {
+          "package_name": "com.example.runup"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4sn7Ccs3rVROzlMuQxsGxQGn2d2TWXhM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
