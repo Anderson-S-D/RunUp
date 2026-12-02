@@ -39,6 +39,7 @@ class TrackingRepository private constructor(
 
     private var filter = LocationFilter()
     private var lastAccepted: LocationSample? = null
+    private val anchorRecovery = AnchorRecovery()
     private var activeSession: TrackingSessionEntity? = null
 
     init {
@@ -83,6 +84,7 @@ class TrackingRepository private constructor(
         activeSession = entity.copy(id = id)
         filter = LocationFilter()
         lastAccepted = null
+        anchorRecovery.reset()
         _route.value = emptyList()
         _snapshot.value = TrackingSnapshot(
             status = TrackingStatus.RECORDING,
@@ -105,8 +107,13 @@ class TrackingRepository private constructor(
             val session = activeSession ?: return@withLock
             if (_snapshot.value.status != TrackingStatus.RECORDING) return@withLock
 
-            val accepted = filter.evaluate(lastAccepted, sample) as? FilterResult.Accepted
-                ?: return@withLock
+            val result = filter.evaluate(lastAccepted, sample)
+            if (result is FilterResult.Rejected && result.reason == RejectReason.IMPLAUSIBLE_SPEED) {
+                if (anchorRecovery.onSpeedRejected(sample)) reanchor(session, sample)
+                return@withLock
+            }
+            val accepted = result as? FilterResult.Accepted ?: return@withLock
+            anchorRecovery.reset()
 
             val distance = session.distanceMeters + accepted.distanceDeltaMeters
             val updated = session.copy(distanceMeters = distance)
@@ -114,20 +121,21 @@ class TrackingRepository private constructor(
             lastAccepted = sample
 
             dao.updateSession(updated)
-            dao.insertPoint(
-                TrackingPointEntity(
-                    sessionId = session.id,
-                    latitude = sample.latitude,
-                    longitude = sample.longitude,
-                    accuracyMeters = sample.accuracyMeters.toDouble(),
-                    recordedAtEpochMillis = sample.timestampMillis,
-                    elapsedMeters = distance
-                )
-            )
+            dao.insertPoint(sample.toEntity(session.id, distance))
 
             _route.update { it + sample.toDomain() }
             _snapshot.update { it.copy(distanceMeters = distance) }
         }
+    }
+
+    private suspend fun reanchor(session: TrackingSessionEntity, sample: LocationSample) {
+        lastAccepted = sample
+        if (session.distanceMeters <= 0.0) {
+            dao.deletePointsBySession(session.id)
+            _route.value = emptyList()
+        }
+        dao.insertPoint(sample.toEntity(session.id, session.distanceMeters))
+        _route.update { it + sample.toDomain() }
     }
 
     suspend fun pause() = mutex.withLock {
@@ -158,6 +166,7 @@ class TrackingRepository private constructor(
         // El primer punto tras reanudar abre un tramo nuevo: si la persona se
         // movió con la app en pausa, ese desplazamiento no suma distancia.
         lastAccepted = null
+        anchorRecovery.reset()
         _snapshot.update {
             it.copy(
                 status = TrackingStatus.RECORDING,
@@ -179,6 +188,7 @@ class TrackingRepository private constructor(
         )
         activeSession = null
         lastAccepted = null
+        anchorRecovery.reset()
         dao.updateSession(updated)
         _snapshot.update {
             it.copy(
@@ -203,6 +213,7 @@ class TrackingRepository private constructor(
         activeSession = updated
         dao.updateSession(updated)
         lastAccepted = null
+        anchorRecovery.reset()
         _snapshot.update {
             it.copy(
                 status = TrackingStatus.RECORDING,
@@ -219,6 +230,7 @@ class TrackingRepository private constructor(
         activeSession = null
         filter = LocationFilter()
         lastAccepted = null
+        anchorRecovery.reset()
         _route.value = emptyList()
         _snapshot.value = TrackingSnapshot()
     }
@@ -258,6 +270,16 @@ private fun TrackingPointEntity.toSample(): LocationSample = LocationSample(
     accuracyMeters = accuracyMeters.toFloat(),
     timestampMillis = recordedAtEpochMillis
 )
+
+private fun LocationSample.toEntity(sessionId: Long, elapsedMeters: Double): TrackingPointEntity =
+    TrackingPointEntity(
+        sessionId = sessionId,
+        latitude = latitude,
+        longitude = longitude,
+        accuracyMeters = accuracyMeters.toDouble(),
+        recordedAtEpochMillis = timestampMillis,
+        elapsedMeters = elapsedMeters
+    )
 
 private fun LocationSample.toDomain(): LocationPoint = LocationPoint(
     latitude = latitude,

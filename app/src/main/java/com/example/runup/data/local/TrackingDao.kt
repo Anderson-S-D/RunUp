@@ -36,6 +36,9 @@ interface TrackingDao {
     @Query("SELECT * FROM tracking_sessions WHERE status = 'FINISHED' ORDER BY startedAtEpochMillis DESC")
     suspend fun finishedSessions(): List<TrackingSessionEntity>
 
+    @Query("DELETE FROM tracking_points WHERE sessionId = :sessionId")
+    suspend fun deletePointsBySession(sessionId: Long)
+
     @Query("DELETE FROM tracking_sessions WHERE id = :sessionId")
     suspend fun deleteSession(sessionId: Long)
 }
