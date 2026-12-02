@@ -8,4 +8,37 @@
     <string name="tracking_notification_paused">Actividad en pausa</string>
     <string name="tracking_notification_recording">Registrando tu ruta con GPS</string>
     <string name="tracking_notification_stop">Detener</string>
+
+    <string name="error_required">Este campo es obligatorio.</string>
+    <string name="error_invalid_email">Ingresa un correo válido.</string>
+    <string name="error_email_too_long">El correo es demasiado largo.</string>
+    <string name="error_name_too_short">El nombre debe tener al menos 2 caracteres.</string>
+    <string name="error_name_too_long">El nombre no puede superar 60 caracteres.</string>
+    <string name="error_password_too_short">La contraseña debe tener al menos 6 caracteres.</string>
+    <string name="error_password_too_long">La contraseña no puede superar 128 caracteres.</string>
+    <string name="error_invalid_number">Ingresa un número válido.</string>
+    <string name="error_weight_out_of_range">El peso debe estar entre 30 y 300 kg.</string>
+    <string name="error_no_connection">Sin conexión a internet. Revisa tu red e inténtalo de nuevo.</string>
+    <string name="error_timeout">El servidor tardó demasiado en responder. Inténtalo de nuevo.</string>
+    <string name="error_invalid_credentials">Correo o contraseña incorrectos.</string>
+    <string name="error_email_in_use">Ya existe una cuenta con este correo.</string>
+    <string name="error_too_many_attempts">Demasiados intentos. Espera un momento e inténtalo de nuevo.</string>
+    <string name="error_session_expired">Tu sesión expiró. Inicia sesión de nuevo.</string>
+    <string name="error_permission_denied">No tienes permiso para realizar esta operación.</string>
+    <string name="error_not_found">No se encontró la información solicitada.</string>
+    <string name="error_invalid_data">Los datos guardados no tienen un formato válido.</string>
+    <string name="error_invalid_training">La actividad no tiene una duración válida.</string>
+    <string name="error_check_fields">Revisa los campos marcados.</string>
+    <string name="error_server">Error del servidor. Inténtalo más tarde.</string>
+    <string name="error_unknown">Ocurrió un error inesperado.</string>
+
+    <string name="profile_save">Guardar cambios</string>
+    <string name="profile_saved">Cambios guardados.</string>
+    <string name="profile_saved_offline">Sin conexión: los cambios se guardarán al reconectar.</string>
+    <string name="profile_retry">Reintentar</string>
+
+    <string name="tracking_save_saving">Guardando actividad…</string>
+    <string name="tracking_save_done">Actividad guardada en tu cuenta.</string>
+    <string name="tracking_save_queued">Sin conexión: la actividad se sincronizará al reconectar.</string>
+    <string name="tracking_save_retry">Reintentar</string>
 </resources>
