@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
     <string name="app_name">RunUp</string>
     <string name="map_attribution">© OpenStreetMap</string>
     <string name="route_map_empty">Sin ruta GPS</string>
@@ -30,6 +30,11 @@
     <string name="dashboard_ready_message">Listo para superar tus límites hoy 💪</string>
     <string name="dashboard_current_streak">Racha actual 🔥</string>
     <string name="dashboard_days">días</string>
+    <plurals name="streak_days_count">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
     <string name="dashboard_streak_encouragement">¡Sigue así, imparable!</string>
     <string name="dashboard_today_recommendation">Recomendación de hoy</string>
     <string name="dashboard_quick_summary">Resumen rápido</string>
@@ -125,6 +130,12 @@
     <string name="tracking_save_done">Actividad guardada en tu cuenta.</string>
     <string name="tracking_save_queued">Sin conexión: la actividad se sincronizará al reconectar.</string>
     <string name="tracking_save_retry">Reintentar</string>
+    <string name="notification_results_channel_name">Resultados de entrenamiento</string>
+    <string name="notification_results_channel_description">Avisos cuando se guarda una actividad.</string>
+    <string name="notification_activity_saved_title">¡Actividad guardada!</string>
+    <string name="notification_activity_queued_title">Actividad guardada sin conexión</string>
+    <string name="notification_activity_saved_text">%1$s km en %2$s · %3$s kcal</string>
+    <string name="notification_activity_queued_text">%1$s km en %2$s · %3$s kcal. Se sincronizará al recuperar la conexión.</string>
 
     <string name="profile_title">Perfil</string>
     <string name="profile_level">Nivel: %1$s</string>

@@ -12,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -94,7 +93,7 @@ fun RunUpApp() {
                 LiveTrackingScreen(onStop = { navController.popBackStack() })
             }
             composable("streaks") { StreaksScreen() }
-            composable("history") { HistoryScreen(viewModel = viewModel()) }
+            composable("history") { HistoryScreen() }
             composable("profile") {
                 ProfileScreen(
                     onLogout = {

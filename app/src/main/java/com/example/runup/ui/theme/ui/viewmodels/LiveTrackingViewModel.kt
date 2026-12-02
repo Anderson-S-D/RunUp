@@ -174,6 +174,22 @@ class LiveTrackingViewModel(application: Application) : AndroidViewModel(applica
             result is DataResult.Failure -> SaveStatus.Failed(result.error)
             else -> SaveStatus.Idle
         }
+        notifySaveResult(key, draft.metrics)
+    }
+
+    private fun notifySaveResult(key: String, metrics: TrainingMetrics) {
+        val synced = when (saveStatus.value) {
+            SaveStatus.Saved -> true
+            SaveStatus.Queued -> false
+            else -> return
+        }
+        container.trainingNotifier.notifyActivitySaved(
+            activityId = key,
+            distanceKm = formatDistanceKm(metrics.distanceMeters),
+            duration = formatDuration(metrics.durationSeconds),
+            calories = formatCalories(metrics.calories),
+            synced = synced
+        )
     }
 
     private suspend fun refreshBodyWeight(): Double {

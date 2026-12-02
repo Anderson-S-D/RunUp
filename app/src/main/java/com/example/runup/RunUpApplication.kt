@@ -13,7 +13,7 @@ import java.io.File
  */
 class RunUpApplication : Application() {
 
-    val container: AppContainer by lazy { AppContainer() }
+    val container: AppContainer by lazy { AppContainer(this) }
 
     override fun onCreate() {
         super.onCreate()

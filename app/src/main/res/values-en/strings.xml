@@ -30,6 +30,10 @@
     <string name="dashboard_ready_message">Ready to push your limits today 💪</string>
     <string name="dashboard_current_streak">Current streak 🔥</string>
     <string name="dashboard_days">days</string>
+    <plurals name="streak_days_count">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
     <string name="dashboard_streak_encouragement">Keep it up, unstoppable!</string>
     <string name="dashboard_today_recommendation">Today\'s recommendation</string>
     <string name="dashboard_quick_summary">Quick summary</string>
@@ -125,6 +129,12 @@
     <string name="tracking_save_done">Activity saved to your account.</string>
     <string name="tracking_save_queued">No connection: the activity will sync when you reconnect.</string>
     <string name="tracking_save_retry">Retry</string>
+    <string name="notification_results_channel_name">Training results</string>
+    <string name="notification_results_channel_description">Alerts when an activity is saved.</string>
+    <string name="notification_activity_saved_title">Activity saved!</string>
+    <string name="notification_activity_queued_title">Activity saved offline</string>
+    <string name="notification_activity_saved_text">%1$s km in %2$s · %3$s kcal</string>
+    <string name="notification_activity_queued_text">%1$s km in %2$s · %3$s kcal. It will sync when you are back online.</string>
 
     <string name="profile_title">Profile</string>
     <string name="profile_level">Level: %1$s</string>

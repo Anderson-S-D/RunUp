@@ -6,14 +6,16 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.runup.R
 import com.example.runup.ui.theme.ui.viewmodels.DashboardViewModel
@@ -21,16 +23,34 @@ import com.example.runup.ui.theme.ui.viewmodels.DashboardViewModel
 @Composable
 fun DashboardScreen(
     onStartActivity: () -> Unit,
-    viewModel: DashboardViewModel = viewModel()
+    viewModel: DashboardViewModel = viewModel(factory = DashboardViewModel.Factory)
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refresh()
+        onPauseOrDispose { }
+    }
 
     Scaffold(
         containerColor = Color(0xFF0D1321)
     ) { padding ->
         Column(modifier = Modifier.padding(padding).padding(20.dp).fillMaxSize()) {
-            Text(stringResource(R.string.dashboard_greeting, uiState.userName), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            if (uiState.userName.isNotBlank()) {
+                Text(stringResource(R.string.dashboard_greeting, uiState.userName), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            }
             Text(stringResource(R.string.dashboard_ready_message), color = Color.LightGray, fontSize = 14.sp)
+            if (uiState.isLoading) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), color = MaterialTheme.colorScheme.primary)
+            }
+            uiState.errorMessage?.let { message ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(message), color = MaterialTheme.colorScheme.error, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    TextButton(onClick = viewModel::refresh) {
+                        Text(stringResource(R.string.profile_retry), color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
             Spacer(modifier = Modifier.height(24.dp))
 
             Card(
