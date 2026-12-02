@@ -6,23 +6,26 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.runup.ui.theme.ui.common.userMessage
+import com.example.runup.ui.theme.ui.viewmodels.ProfileViewModel
 
 @Composable
 fun ProfileScreen(
-    userWeightKg: Float,
-    onWeightChange: (Float) -> Unit,
-    onEnableActiveRecovery: (Boolean) -> Unit,
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    viewModel: ProfileViewModel = viewModel()
 ) {
-    var weightText by remember { mutableStateOf(userWeightKg.toString()) }
-    var activeRecovery by remember { mutableStateOf(false) }
+    val uiState by viewModel.uiState.collectAsState()
+    val weightError = uiState.weightError
 
     Scaffold(
         containerColor = Color(0xFF0D1321)
@@ -49,11 +52,11 @@ fun ProfileScreen(
                     .background(Color(0xFF0F766E), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text("A", color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Bold)
+                Text(uiState.initial, color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(modifier = Modifier.height(16.dp))
-            Text("Anderson Sanchez", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Text("Nivel: Imparable", color = Color(0xFF10B981), fontSize = 14.sp)
+            Text(uiState.name, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text("Nivel: ${uiState.levelLabel}", color = Color(0xFF10B981), fontSize = 14.sp)
 
             Spacer(modifier = Modifier.height(32.dp))
 
@@ -67,11 +70,9 @@ fun ProfileScreen(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     OutlinedTextField(
-                        value = weightText,
-                        onValueChange = {
-                            weightText = it
-                            it.toFloatOrNull()?.let { weight -> onWeightChange(weight) }
-                        },
+                        value = uiState.weightText,
+                        onValueChange = viewModel::onWeightChange,
+                        isError = weightError != null,
                         label = { Text("Peso corporal (kg)", color = Color.Gray) },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = Color.White,
@@ -82,8 +83,9 @@ fun ProfileScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                     Text(
-                        "Requerido para el cálculo exacto de calorías (MET).",
-                        color = Color.Gray,
+                        weightError?.userMessage()
+                            ?: "Requerido para el cálculo exacto de calorías (MET).",
+                        color = if (weightError != null) Color(0xFFF43F5E) else Color.Gray,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(top = 4.dp)
                     )
@@ -100,11 +102,8 @@ fun ProfileScreen(
                             Text("Reduce los objetivos diarios para proteger tu racha y prevenir sobreentrenamiento.", color = Color.Gray, fontSize = 12.sp)
                         }
                         Switch(
-                            checked = activeRecovery,
-                            onCheckedChange = {
-                                activeRecovery = it
-                                onEnableActiveRecovery(it)
-                            },
+                            checked = uiState.activeRecoveryEnabled,
+                            onCheckedChange = viewModel::onActiveRecoveryChange,
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color.White,
                                 checkedTrackColor = Color(0xFF10B981)
