@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">RunUp</string>
+
+    <!-- Servicio de seguimiento -->
+    <string name="tracking_channel_name">Seguimiento de actividad</string>
+    <string name="tracking_channel_description">Notificación persistente mientras se registra una actividad.</string>
+    <string name="tracking_notification_title">RunUp · Registrando actividad</string>
+    <string name="tracking_notification_paused">Actividad en pausa</string>
+    <string name="tracking_notification_recording">Registrando tu ruta con GPS</string>
+    <string name="tracking_notification_stop">Detener</string>
 </resources>
