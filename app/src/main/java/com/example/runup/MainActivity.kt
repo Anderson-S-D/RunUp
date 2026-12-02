@@ -88,9 +88,6 @@ fun RunUpApp() {
             composable("history") { HistoryScreen() }
             composable("profile") {
                 ProfileScreen(
-                    userWeightKg = 70f,
-                    onWeightChange = {},
-                    onEnableActiveRecovery = {},
                     onLogout = {
                         navController.navigate("login") {
                             popUpTo(0) { inclusive = true }
