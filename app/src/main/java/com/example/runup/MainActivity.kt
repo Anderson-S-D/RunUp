@@ -9,8 +9,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -24,12 +25,13 @@ import com.example.runup.ui.theme.ui.streaks.StreaksScreen
 import com.example.runup.ui.theme.ui.history.HistoryScreen
 import com.example.runup.ui.theme.ui.profile.ProfileScreen
 import com.example.runup.ui.theme.ui.components.BottomNav
+import com.example.runup.ui.theme.ui.theme.RunUpTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
+            RunUpTheme {
                 RunUpApp()
             }
         }
@@ -42,11 +44,17 @@ fun RunUpApp() {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
+    val context = LocalContext.current
+    val startDestination = remember {
+        val container = (context.applicationContext as RunUpApplication).container
+        if (container.authRepository.currentUserId != null) "dashboard" else "login"
+    }
+
     val screensWithBottomNav = listOf("dashboard", "tracking", "streaks", "profile")
     val showBottomBar = currentRoute in screensWithBottomNav
 
     Scaffold(
-        containerColor = Color(0xFF0D1321),
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (showBottomBar) {
                 BottomNav(navController = navController, currentRoute = currentRoute)
@@ -55,7 +63,7 @@ fun RunUpApp() {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = "login",
+            startDestination = startDestination,
             modifier = Modifier.padding(innerPadding).fillMaxSize()
         ) {
             composable("login") {
