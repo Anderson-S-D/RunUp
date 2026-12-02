@@ -1,13 +1,143 @@
 <resources>
     <string name="app_name">RunUp</string>
+    <string name="map_attribution">© OpenStreetMap</string>
+    <string name="route_map_empty">Sin ruta GPS</string>
+    <string name="unit_km">km</string>
+    <string name="unit_hms">h:m:s</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_umet">uMET</string>
+    <string name="unit_min_per_km">min/km</string>
+    <string name="unit_mets">METs</string>
 
-    <!-- Servicio de seguimiento -->
+    <string name="nav_dashboard">Inicio</string>
+    <string name="nav_map">Mapa</string>
+    <string name="nav_streaks">Rachas</string>
+    <string name="nav_history">Historial</string>
+    <string name="nav_profile">Perfil</string>
+    <string name="language_toggle_content_description">Cambiar idioma. Idioma activo: %1$s</string>
+
+    <string name="auth_logo">runUp</string>
+    <string name="auth_email">Correo electrónico</string>
+    <string name="auth_password">Contraseña</string>
+    <string name="auth_login">Iniciar Sesión</string>
+    <string name="auth_no_account">¿No tienes cuenta? Regístrate</string>
+    <string name="auth_register_title">Crear Cuenta</string>
+    <string name="auth_full_name">Nombre completo</string>
+    <string name="auth_register">Registrarse</string>
+    <string name="auth_have_account">¿Ya tienes cuenta? Inicia sesión</string>
+
+    <string name="dashboard_greeting">¡Hola, %1$s!</string>
+    <string name="dashboard_ready_message">Listo para superar tus límites hoy 💪</string>
+    <string name="dashboard_current_streak">Racha actual 🔥</string>
+    <string name="dashboard_days">días</string>
+    <string name="dashboard_streak_encouragement">¡Sigue así, imparable!</string>
+    <string name="dashboard_today_recommendation">Recomendación de hoy</string>
+    <string name="dashboard_quick_summary">Resumen rápido</string>
+    <string name="dashboard_start_activity">Iniciar actividad</string>
+    <string name="metric_distance">Distancia</string>
+    <string name="metric_time">Tiempo</string>
+    <string name="metric_calories">Calorías</string>
+    <string name="metric_load_met">Carga (MET)</string>
+    <string name="metric_pace">Ritmo</string>
+    <string name="metric_met">MET</string>
+
+    <string name="history_title">Historial</string>
+    <string name="history_period_week">Semana</string>
+    <string name="history_period_month">Mes</string>
+    <string name="history_period_year">Año</string>
+    <string name="history_recent_activities">Actividades recientes</string>
+    <string name="empty_history">Aún no hay actividades registradas.</string>
+    <string name="history_route_map">Ruta del entrenamiento</string>
+    <string name="history_summary_week">Resumen semanal</string>
+    <string name="history_summary_month">Resumen mensual</string>
+    <string name="history_summary_year">Resumen anual</string>
+    <string name="date_today">Hoy</string>
+    <string name="date_yesterday">Ayer</string>
+
+    <string name="streaks_title">Rachas Adaptativas</string>
+    <string name="streaks_accumulated_load">Carga acumulada (7 días)</string>
+    <string name="streaks_load_low">Baja</string>
+    <string name="streaks_load_optimal">Óptima</string>
+    <string name="streaks_load_high">Alta</string>
+    <string name="streak_headline_inactive">Inicia tu racha</string>
+    <string name="streak_headline_at_risk">Tu racha está en riesgo</string>
+    <string name="streak_headline_protected">Tu racha está a salvo</string>
+    <string name="streak_headline_completed_today">Racha completada hoy</string>
+
+    <string name="recommendation_active_recovery_title">Recuperación Activa</string>
+    <string name="recommendation_goal_completed_title">Objetivo completado</string>
+    <string name="recommendation_maintain_load_title">Mantener carga</string>
+    <string name="recommendation_increase_load_title">Aumentar carga</string>
+    <string name="recommendation_active_recovery_description">Tu cuerpo necesita moverse suave. 45-60 min de actividad ligera.</string>
+    <string name="recommendation_goal_completed_description">Cumpliste tu objetivo de hoy. Descansa y recupérate para mañana.</string>
+    <string name="recommendation_maintain_load_description">Mantén el ritmo actual para seguir construyendo tu resistencia.</string>
+    <string name="recommendation_increase_load_description">Tu cuerpo está listo para un poco más. Sube la intensidad con control.</string>
+
+    <string name="recovery_active_title">Día de Recuperación</string>
+    <string name="recovery_goal_completed_title">Día completado</string>
+    <string name="recovery_maintain_load_title">Día de mantenimiento</string>
+    <string name="recovery_increase_load_title">Día de progreso</string>
+    <string name="recovery_active_description">Hemos detectado alta carga física. Descansa o haz recuperación activa sin perder tu racha.</string>
+    <string name="recovery_goal_completed_description">Ya completaste tu actividad de hoy. Tu racha está protegida.</string>
+    <string name="recovery_maintain_load_description">Sigue con una sesión moderada para mantener tu racha sin forzar el cuerpo.</string>
+    <string name="recovery_increase_load_description">Tu carga está bajo control. Aprovecha para sumar una sesión un poco más exigente.</string>
+
+    <string name="athlete_level_beginner">Principiante</string>
+    <string name="athlete_level_consistent">Constante</string>
+    <string name="athlete_level_advanced">Avanzado</string>
+    <string name="athlete_level_unstoppable">Imparable</string>
+
     <string name="tracking_channel_name">Seguimiento de actividad</string>
     <string name="tracking_channel_description">Notificación persistente mientras se registra una actividad.</string>
     <string name="tracking_notification_title">RunUp · Registrando actividad</string>
     <string name="tracking_notification_paused">Actividad en pausa</string>
     <string name="tracking_notification_recording">Registrando tu ruta con GPS</string>
     <string name="tracking_notification_stop">Detener</string>
+    <string name="tracking_close">Cerrar pantalla de seguimiento</string>
+    <string name="tracking_gps_active">GPS ●</string>
+    <string name="tracking_gps_inactive">GPS ○</string>
+    <string name="tracking_start">Iniciar actividad</string>
+    <string name="tracking_pause">Pausar</string>
+    <string name="tracking_finish">Finalizar</string>
+    <string name="tracking_resume">Reanudar</string>
+    <string name="tracking_discard">Descartar</string>
+    <string name="tracking_close_summary">Cerrar resumen</string>
+    <string name="tracking_start_hint">Presiona Iniciar para registrar tu ruta con GPS.</string>
+    <string name="tracking_interrupted_title">Sesión sin terminar</string>
+    <string name="tracking_interrupted_message">Encontramos una actividad que no se cerró (la app se detuvo o el teléfono apagó el proceso). Llevas %1$s km en %2$s.</string>
+    <string name="tracking_permission_message">Sin permiso de ubicación no podemos dibujar tu ruta.</string>
+    <string name="tracking_permission_request">Permitir ubicación</string>
+    <string name="tracking_summary_done">Listo</string>
+    <string name="tracking_summary_title">Actividad finalizada</string>
+    <string name="tracking_summary_duration">Duración</string>
+    <string name="tracking_summary_average_pace">Ritmo medio</string>
+    <string name="tracking_summary_estimated_calories">Calorías estimadas</string>
+    <string name="tracking_summary_distance_value">%1$s km</string>
+    <string name="tracking_summary_pace_value">%1$s min/km</string>
+    <string name="tracking_summary_calories_value">%1$s kcal</string>
+    <string name="tracking_status_idle">Listo para empezar</string>
+    <string name="tracking_status_recording">Actividad en curso</string>
+    <string name="tracking_status_paused">Actividad en pausa</string>
+    <string name="tracking_status_interrupted">Sesión sin terminar</string>
+    <string name="tracking_status_finished">Actividad finalizada</string>
+    <string name="tracking_accuracy_format">±%1$.0f m</string>
+    <string name="tracking_save_saving">Guardando actividad…</string>
+    <string name="tracking_save_done">Actividad guardada en tu cuenta.</string>
+    <string name="tracking_save_queued">Sin conexión: la actividad se sincronizará al reconectar.</string>
+    <string name="tracking_save_retry">Reintentar</string>
+
+    <string name="profile_title">Perfil</string>
+    <string name="profile_level">Nivel: %1$s</string>
+    <string name="profile_physical_settings">Configuración Física</string>
+    <string name="profile_weight_label">Peso corporal (kg)</string>
+    <string name="profile_weight_hint">Requerido para el cálculo exacto de calorías (MET).</string>
+    <string name="profile_active_recovery_title">Recuperación Activa</string>
+    <string name="profile_active_recovery_description">Reduce los objetivos diarios para proteger tu racha y prevenir sobreentrenamiento.</string>
+    <string name="profile_logout">Cerrar Sesión</string>
+    <string name="profile_save">Guardar cambios</string>
+    <string name="profile_saved">Cambios guardados.</string>
+    <string name="profile_saved_offline">Sin conexión: los cambios se guardarán al reconectar.</string>
+    <string name="profile_retry">Reintentar</string>
 
     <string name="error_required">Este campo es obligatorio.</string>
     <string name="error_invalid_email">Ingresa un correo válido.</string>
@@ -18,6 +148,9 @@
     <string name="error_password_too_long">La contraseña no puede superar 128 caracteres.</string>
     <string name="error_invalid_number">Ingresa un número válido.</string>
     <string name="error_weight_out_of_range">El peso debe estar entre 30 y 300 kg.</string>
+    <string name="error_value_too_short">El valor es demasiado corto.</string>
+    <string name="error_value_too_long">El valor es demasiado largo.</string>
+    <string name="error_value_out_of_range">El valor está fuera del rango permitido.</string>
     <string name="error_no_connection">Sin conexión a internet. Revisa tu red e inténtalo de nuevo.</string>
     <string name="error_timeout">El servidor tardó demasiado en responder. Inténtalo de nuevo.</string>
     <string name="error_invalid_credentials">Correo o contraseña incorrectos.</string>
@@ -31,14 +164,4 @@
     <string name="error_check_fields">Revisa los campos marcados.</string>
     <string name="error_server">Error del servidor. Inténtalo más tarde.</string>
     <string name="error_unknown">Ocurrió un error inesperado.</string>
-
-    <string name="profile_save">Guardar cambios</string>
-    <string name="profile_saved">Cambios guardados.</string>
-    <string name="profile_saved_offline">Sin conexión: los cambios se guardarán al reconectar.</string>
-    <string name="profile_retry">Reintentar</string>
-
-    <string name="tracking_save_saving">Guardando actividad…</string>
-    <string name="tracking_save_done">Actividad guardada en tu cuenta.</string>
-    <string name="tracking_save_queued">Sin conexión: la actividad se sincronizará al reconectar.</string>
-    <string name="tracking_save_retry">Reintentar</string>
 </resources>

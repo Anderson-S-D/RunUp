@@ -1,5 +1,6 @@
 package com.example.runup.ui.theme.ui.viewmodels
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import com.example.runup.domain.model.DailyRecommendation
 import com.example.runup.domain.model.DashboardSummary
@@ -8,12 +9,12 @@ import com.example.runup.domain.model.StreakState
 import com.example.runup.domain.model.StreakStatus
 import com.example.runup.domain.model.TrainingLoad
 import com.example.runup.domain.model.TrainingSummary
-import com.example.runup.ui.theme.ui.common.description
+import com.example.runup.ui.theme.ui.common.descriptionRes
 import com.example.runup.ui.theme.ui.common.formatCalories
 import com.example.runup.ui.theme.ui.common.formatDistanceKm
 import com.example.runup.ui.theme.ui.common.formatDuration
 import com.example.runup.ui.theme.ui.common.formatMetMinutes
-import com.example.runup.ui.theme.ui.common.title
+import com.example.runup.ui.theme.ui.common.titleRes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,8 +22,8 @@ import kotlinx.coroutines.flow.asStateFlow
 data class DashboardUiState(
     val userName: String,
     val streakDays: Int,
-    val recommendationTitle: String,
-    val recommendationDescription: String,
+    @get:StringRes val recommendationTitleRes: Int,
+    @get:StringRes val recommendationDescriptionRes: Int,
     val distanceKm: String,
     val duration: String,
     val calories: String,
@@ -32,8 +33,8 @@ data class DashboardUiState(
         fun from(summary: DashboardSummary): DashboardUiState = DashboardUiState(
             userName = summary.userName,
             streakDays = summary.streak.currentDays,
-            recommendationTitle = summary.recommendation.title(),
-            recommendationDescription = summary.recommendation.description(),
+            recommendationTitleRes = summary.recommendation.titleRes(),
+            recommendationDescriptionRes = summary.recommendation.descriptionRes(),
             distanceKm = formatDistanceKm(summary.todaySummary.distanceMeters),
             duration = formatDuration(summary.todaySummary.durationSeconds),
             calories = formatCalories(summary.todaySummary.calories),

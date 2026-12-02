@@ -52,7 +52,7 @@ fun ProfileScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                "Perfil",
+                stringResource(R.string.profile_title),
                 color = Color.White,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
@@ -75,7 +75,7 @@ fun ProfileScreen(
             Spacer(modifier = Modifier.height(16.dp))
             Text(uiState.name, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
             uiState.levelLabel?.let { level ->
-                Text("Nivel: $level", color = Color(0xFF10B981), fontSize = 14.sp)
+                Text(stringResource(R.string.profile_level, level), color = Color(0xFF10B981), fontSize = 14.sp)
             }
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -86,7 +86,7 @@ fun ProfileScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
-                    Text("Configuración Física", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.profile_physical_settings), color = Color.White, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(16.dp))
 
                     OutlinedTextField(
@@ -99,7 +99,7 @@ fun ProfileScreen(
                             keyboardType = KeyboardType.Decimal,
                             imeAction = ImeAction.Done
                         ),
-                        label = { Text("Peso corporal (kg)", color = Color.Gray) },
+                        label = { Text(stringResource(R.string.profile_weight_label), color = Color.Gray) },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = Color.White,
                             unfocusedTextColor = Color.White,
@@ -110,7 +110,7 @@ fun ProfileScreen(
                     )
                     Text(
                         weightError?.let { stringResource(it) }
-                            ?: "Requerido para el cálculo exacto de calorías (MET).",
+                            ?: stringResource(R.string.profile_weight_hint),
                         color = if (weightError != null) Color(0xFFF43F5E) else Color.Gray,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(top = 4.dp)
@@ -124,8 +124,8 @@ fun ProfileScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Recuperación Activa", color = Color.White, fontWeight = FontWeight.Bold)
-                            Text("Reduce los objetivos diarios para proteger tu racha y prevenir sobreentrenamiento.", color = Color.Gray, fontSize = 12.sp)
+                            Text(stringResource(R.string.profile_active_recovery_title), color = Color.White, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.profile_active_recovery_description), color = Color.Gray, fontSize = 12.sp)
                         }
                         Switch(
                             checked = uiState.activeRecoveryEnabled,
@@ -182,7 +182,7 @@ fun ProfileScreen(
                 border = BorderStroke(1.dp, Color(0xFFF43F5E)),
                 shape = RoundedCornerShape(28.dp)
             ) {
-                Text("Cerrar Sesión", fontSize = 18.sp, color = Color(0xFFF43F5E))
+                Text(stringResource(R.string.profile_logout), fontSize = 18.sp, color = Color(0xFFF43F5E))
             }
         }
     }

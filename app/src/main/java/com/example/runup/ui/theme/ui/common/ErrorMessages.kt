@@ -11,15 +11,20 @@ object ErrorMessages {
         FieldError.INVALID_EMAIL -> R.string.error_invalid_email
         FieldError.TOO_SHORT -> when (field) {
             FormField.NAME -> R.string.error_name_too_short
-            else -> R.string.error_password_too_short
+            FormField.PASSWORD -> R.string.error_password_too_short
+            else -> R.string.error_value_too_short
         }
         FieldError.TOO_LONG -> when (field) {
             FormField.NAME -> R.string.error_name_too_long
             FormField.EMAIL -> R.string.error_email_too_long
-            else -> R.string.error_password_too_long
+            FormField.PASSWORD -> R.string.error_password_too_long
+            else -> R.string.error_value_too_long
         }
         FieldError.INVALID_NUMBER -> R.string.error_invalid_number
-        FieldError.OUT_OF_RANGE -> R.string.error_weight_out_of_range
+        FieldError.OUT_OF_RANGE -> when (field) {
+            FormField.WEIGHT -> R.string.error_weight_out_of_range
+            else -> R.string.error_value_out_of_range
+        }
     }
 
     fun forError(error: AppError): Int = when (error) {

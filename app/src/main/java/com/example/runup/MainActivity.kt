@@ -1,8 +1,8 @@
 package com.example.runup
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -27,7 +28,7 @@ import com.example.runup.ui.theme.ui.profile.ProfileScreen
 import com.example.runup.ui.theme.ui.components.BottomNav
 import com.example.runup.ui.theme.ui.theme.RunUpTheme
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -50,7 +51,7 @@ fun RunUpApp() {
         if (container.authRepository.currentUserId != null) "dashboard" else "login"
     }
 
-    val screensWithBottomNav = listOf("dashboard", "tracking", "streaks", "profile")
+    val screensWithBottomNav = listOf("dashboard", "tracking", "streaks", "history", "profile")
     val showBottomBar = currentRoute in screensWithBottomNav
 
     Scaffold(
@@ -93,7 +94,7 @@ fun RunUpApp() {
                 LiveTrackingScreen(onStop = { navController.popBackStack() })
             }
             composable("streaks") { StreaksScreen() }
-            composable("history") { HistoryScreen() }
+            composable("history") { HistoryScreen(viewModel = viewModel()) }
             composable("profile") {
                 ProfileScreen(
                     onLogout = {

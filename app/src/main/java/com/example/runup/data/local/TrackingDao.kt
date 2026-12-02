@@ -3,7 +3,9 @@ package com.example.runup.data.local
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TrackingDao {
@@ -35,6 +37,10 @@ interface TrackingDao {
 
     @Query("SELECT * FROM tracking_sessions WHERE status = 'FINISHED' ORDER BY startedAtEpochMillis DESC")
     suspend fun finishedSessions(): List<TrackingSessionEntity>
+
+    @Transaction
+    @Query("SELECT * FROM tracking_sessions WHERE status = 'FINISHED' ORDER BY startedAtEpochMillis DESC")
+    fun observeFinishedSessionsWithPoints(): Flow<List<FinishedSessionWithPoints>>
 
     @Query("DELETE FROM tracking_points WHERE sessionId = :sessionId")
     suspend fun deletePointsBySession(sessionId: Long)

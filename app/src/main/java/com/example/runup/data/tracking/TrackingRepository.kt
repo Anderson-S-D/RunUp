@@ -1,17 +1,22 @@
 package com.example.runup.data.tracking
 
 import android.content.Context
+import com.example.runup.data.local.FinishedSessionWithPoints
 import com.example.runup.data.local.TrackingDao
 import com.example.runup.data.local.TrackingDatabase
 import com.example.runup.data.local.TrackingPointEntity
 import com.example.runup.data.local.TrackingSessionEntity
+import com.example.runup.domain.model.FinishedSession
 import com.example.runup.domain.model.LocationPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -36,6 +41,11 @@ class TrackingRepository private constructor(
 
     private val _route = MutableStateFlow<List<LocationPoint>>(emptyList())
     val route: StateFlow<List<LocationPoint>> = _route.asStateFlow()
+
+    val finishedSessions: Flow<List<FinishedSession>> =
+        dao.observeFinishedSessionsWithPoints()
+            .map { sessions -> sessions.mapNotNull(FinishedSessionWithPoints::toDomain) }
+            .flowOn(Dispatchers.IO)
 
     private var filter = LocationFilter()
     private var lastAccepted: LocationSample? = null
@@ -255,6 +265,23 @@ class TrackingRepository private constructor(
                 ).also { instance = it }
             }
     }
+}
+
+private fun FinishedSessionWithPoints.toDomain(): FinishedSession? {
+    val endedAt = session.endedAtEpochMillis ?: return null
+    val elapsedMillis = (endedAt - session.startedAtEpochMillis - session.pausedTotalMillis)
+        .coerceAtLeast(0L)
+
+    return FinishedSession(
+        id = session.id,
+        startedAt = Instant.ofEpochMilli(session.startedAtEpochMillis),
+        endedAt = Instant.ofEpochMilli(endedAt),
+        distanceMeters = session.distanceMeters,
+        durationSeconds = elapsedMillis / 1_000,
+        route = points
+            .sortedBy(TrackingPointEntity::recordedAtEpochMillis)
+            .map(TrackingPointEntity::toDomain)
+    )
 }
 
 private fun TrackingPointEntity.toDomain(): LocationPoint = LocationPoint(

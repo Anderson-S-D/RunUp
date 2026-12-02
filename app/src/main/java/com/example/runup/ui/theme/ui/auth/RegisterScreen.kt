@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.runup.R
 import com.example.runup.ui.theme.ui.components.supportingMessage
 import com.example.runup.ui.theme.ui.viewmodels.RegisterViewModel
 
@@ -46,12 +47,12 @@ fun RegisterScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("Crear Cuenta", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.auth_register_title), color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(40.dp))
 
         OutlinedTextField(
             value = uiState.name, onValueChange = viewModel::onNameChange,
-            label = { Text("Nombre completo", color = Color.Gray) },
+            label = { Text(stringResource(R.string.auth_full_name), color = Color.Gray) },
             isError = uiState.nameError != null,
             supportingText = supportingMessage(uiState.nameError),
             singleLine = true,
@@ -66,7 +67,7 @@ fun RegisterScreen(
         Spacer(modifier = Modifier.height(16.dp))
         OutlinedTextField(
             value = uiState.email, onValueChange = viewModel::onEmailChange,
-            label = { Text("Correo electrónico", color = Color.Gray) },
+            label = { Text(stringResource(R.string.auth_email), color = Color.Gray) },
             isError = uiState.emailError != null,
             supportingText = supportingMessage(uiState.emailError),
             singleLine = true,
@@ -78,7 +79,7 @@ fun RegisterScreen(
         Spacer(modifier = Modifier.height(16.dp))
         OutlinedTextField(
             value = uiState.password, onValueChange = viewModel::onPasswordChange,
-            label = { Text("Contraseña", color = Color.Gray) },
+            label = { Text(stringResource(R.string.auth_password), color = Color.Gray) },
             isError = uiState.passwordError != null,
             supportingText = supportingMessage(uiState.passwordError),
             singleLine = true,
@@ -110,12 +111,12 @@ fun RegisterScreen(
             if (uiState.isLoading) {
                 CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
             } else {
-                Text("Registrarse", fontSize = 18.sp, color = Color.White)
+                Text(stringResource(R.string.auth_register), fontSize = 18.sp, color = Color.White)
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
         TextButton(onClick = onNavigateToLogin, enabled = !uiState.isLoading) {
-            Text("¿Ya tienes cuenta? Inicia sesión", color = Color(0xFFF43F5E))
+            Text(stringResource(R.string.auth_have_account), color = Color(0xFFF43F5E))
         }
     }
 }

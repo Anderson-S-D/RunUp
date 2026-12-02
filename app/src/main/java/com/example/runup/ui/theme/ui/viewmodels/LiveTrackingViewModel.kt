@@ -16,6 +16,7 @@ import com.example.runup.domain.model.TrainingMetrics
 import com.example.runup.domain.model.UserProfile
 import com.example.runup.service.TrackingService
 import com.example.runup.ui.theme.ui.common.ErrorMessages
+import com.example.runup.ui.theme.ui.common.MetEstimator
 import com.example.runup.ui.theme.ui.common.formatCalories
 import com.example.runup.ui.theme.ui.common.formatDistanceKm
 import com.example.runup.ui.theme.ui.common.formatDuration
@@ -30,12 +31,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Instant
-import java.util.Locale
-
-data class RoutePoint(
-    val latitude: Double,
-    val longitude: Double
-)
 
 data class TrackingSummaryUi(
     val distanceKm: String,
@@ -52,8 +47,8 @@ data class LiveTrackingUiState(
     val calories: String = "0",
     val met: String = "0.0",
     val gpsActive: Boolean = false,
-    val accuracyLabel: String? = null,
-    val route: List<RoutePoint> = emptyList(),
+    val accuracyMeters: Double? = null,
+    val route: List<LocationPoint> = emptyList(),
     val summary: TrackingSummaryUi? = null,
     val saveMessage: Int? = null,
     val isSaving: Boolean = false,
@@ -257,8 +252,8 @@ private fun TrackingSnapshot.toUiState(
         calories = formatCalories(calories),
         met = formatMet(met),
         gpsActive = gpsActive,
-        accuracyLabel = lastAccuracyMeters?.let { String.format(Locale.US, "±%.0f m", it) },
-        route = route.map { RoutePoint(it.latitude, it.longitude) },
+        accuracyMeters = lastAccuracyMeters,
+        route = route,
         summary = summary
     )
 }
@@ -271,20 +266,4 @@ private fun paceSecondsPerKm(distanceMeters: Double, elapsedSeconds: Long): Doub
 private fun speedKmh(distanceMeters: Double, elapsedSeconds: Long): Double {
     if (elapsedSeconds <= 0) return 0.0
     return (distanceMeters / 1_000.0) / (elapsedSeconds / 3_600.0)
-}
-
-private object MetEstimator {
-
-    fun met(speedKmh: Double): Double = when {
-        speedKmh <= 0.5 -> 0.0
-        speedKmh < 5.5 -> 3.5
-        speedKmh < 7.5 -> 6.5
-        speedKmh < 9.5 -> 8.3
-        speedKmh < 11.5 -> 10.0
-        speedKmh < 13.0 -> 11.0
-        else -> 11.8
-    }
-
-    fun calories(met: Double, elapsedSeconds: Long, weightKg: Double): Double =
-        met * 3.5 * weightKg / 200.0 * (elapsedSeconds / 60.0)
 }

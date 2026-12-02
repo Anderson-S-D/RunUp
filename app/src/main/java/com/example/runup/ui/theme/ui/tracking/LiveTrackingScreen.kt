@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,29 +23,14 @@ import com.example.runup.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.runup.data.tracking.TrackingStatus
+import com.example.runup.ui.theme.ui.components.RouteMapView
 import com.example.runup.ui.theme.ui.viewmodels.LiveTrackingUiState
 import com.example.runup.ui.theme.ui.viewmodels.LiveTrackingViewModel
-import com.example.runup.ui.theme.ui.viewmodels.RoutePoint
 import com.example.runup.ui.theme.ui.viewmodels.TrackingSummaryUi
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
-import org.osmdroid.util.GeoPoint
-import org.osmdroid.views.MapView
-import org.osmdroid.views.overlay.Marker
-import org.osmdroid.views.overlay.Polyline
-
-private const val DEFAULT_LATITUDE = 4.6533
-private const val DEFAULT_LONGITUDE = -74.0836
-private const val DEFAULT_ZOOM = 16.5
-private const val ROUTE_COLOR = 0xFF10B981.toInt()
-private const val ROUTE_WIDTH_PX = 12f
 
 @Composable
 fun LiveTrackingScreen(
@@ -79,14 +65,14 @@ fun LiveTrackingScreen(
     Scaffold(containerColor = Color(0xFF0D1321)) { padding ->
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
 
-            OsmMap(
+            RouteMapView(
                 route = uiState.route,
-                followUser = uiState.status == TrackingStatus.RECORDING,
+                followRoute = uiState.status == TrackingStatus.RECORDING,
                 modifier = Modifier.fillMaxSize()
             )
 
             Text(
-                text = "© OpenStreetMap",
+                text = stringResource(R.string.map_attribution),
                 fontSize = 10.sp,
                 color = Color(0xFF374151),
                 modifier = Modifier
@@ -148,79 +134,6 @@ fun LiveTrackingScreen(
     }
 }
 
-// ---------------------------------------------------------------- Mapa
-
-@Composable
-private fun OsmMap(
-    route: List<RoutePoint>,
-    followUser: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-
-    val mapView = remember {
-        MapView(context).apply {
-            setTileSource(TileSourceFactory.MAPNIK)
-            setMultiTouchControls(true)
-            setUseDataConnection(true)
-            controller.setZoom(DEFAULT_ZOOM)
-            controller.setCenter(GeoPoint(DEFAULT_LATITUDE, DEFAULT_LONGITUDE))
-        }
-    }
-
-    val routePolyline = remember {
-        Polyline().apply {
-            outlinePaint.color = ROUTE_COLOR
-            outlinePaint.strokeWidth = ROUTE_WIDTH_PX
-            outlinePaint.isAntiAlias = true
-        }
-    }
-
-    val positionMarker = remember {
-        Marker(mapView).apply {
-            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-            isEnabled = false
-        }
-    }
-
-    DisposableEffect(mapView) {
-        mapView.overlays.add(routePolyline)
-        mapView.overlays.add(positionMarker)
-        onDispose {
-            mapView.onPause()
-            mapView.onDetach()
-        }
-    }
-
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_RESUME -> mapView.onResume()
-                Lifecycle.Event.ON_PAUSE -> mapView.onPause()
-                else -> Unit
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    LaunchedEffect(route, followUser) {
-        val geoPoints = route.map { GeoPoint(it.latitude, it.longitude) }
-        routePolyline.setPoints(geoPoints)
-
-        val last = geoPoints.lastOrNull()
-        if (last != null) {
-            positionMarker.position = last
-            positionMarker.isEnabled = true
-            if (followUser) mapView.controller.animateTo(last)
-        }
-        mapView.invalidate()
-    }
-
-    AndroidView(factory = { mapView }, modifier = modifier)
-}
-
 // ---------------------------------------------------------------- Overlays
 
 @Composable
@@ -237,7 +150,7 @@ private fun TrackingTopBar(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = uiState.status.label(),
+                text = stringResource(uiState.status.labelRes()),
                 color = Color(0xFF10B981),
                 fontSize = 14.sp,
                 modifier = Modifier.weight(1f)
@@ -245,7 +158,7 @@ private fun TrackingTopBar(
             IconButton(onClick = onClose) {
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = "Cerrar pantalla de seguimiento",
+                    contentDescription = stringResource(R.string.tracking_close),
                     tint = Color.White
                 )
             }
@@ -272,12 +185,16 @@ private fun GpsBadge(uiState: LiveTrackingUiState) {
     val active = uiState.gpsActive
     Column(horizontalAlignment = Alignment.End) {
         Text(
-            text = if (active) "GPS ●" else "GPS ○",
+            text = stringResource(if (active) R.string.tracking_gps_active else R.string.tracking_gps_inactive),
             color = if (active) Color(0xFF10B981) else Color(0xFFF43F5E),
             fontWeight = FontWeight.SemiBold
         )
-        uiState.accuracyLabel?.let { accuracy ->
-            Text(text = accuracy, color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp)
+        uiState.accuracyMeters?.let { accuracy ->
+            Text(
+                text = stringResource(R.string.tracking_accuracy_format, accuracy),
+                color = Color.White.copy(alpha = 0.7f),
+                fontSize = 11.sp
+            )
         }
     }
 }
@@ -301,22 +218,22 @@ private fun MetricsCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                MetricBlock("Distancia", uiState.distanceKm, "km", Color(0xFF0F766E))
-                MetricBlock("Ritmo", uiState.pace, "min/km", Color(0xFF10B981))
+                MetricBlock(stringResource(R.string.metric_distance), uiState.distanceKm, stringResource(R.string.unit_km), Color(0xFF0F766E))
+                MetricBlock(stringResource(R.string.metric_pace), uiState.pace, stringResource(R.string.unit_min_per_km), Color(0xFF10B981))
             }
             Spacer(modifier = Modifier.height(16.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                MetricBlock("Calorías", uiState.calories, "kcal", Color(0xFFF59E0B))
-                MetricBlock("MET", uiState.met, "METs", Color(0xFFF43F5E))
+                MetricBlock(stringResource(R.string.metric_calories), uiState.calories, stringResource(R.string.unit_kcal), Color(0xFFF59E0B))
+                MetricBlock(stringResource(R.string.metric_met), uiState.met, stringResource(R.string.unit_mets), Color(0xFFF43F5E))
             }
 
             if (uiState.status == TrackingStatus.IDLE) {
                 Spacer(modifier = Modifier.height(20.dp))
                 Text(
-                    text = "Presiona Iniciar para registrar tu ruta con GPS.",
+                    text = stringResource(R.string.tracking_start_hint),
                     color = Color.DarkGray,
                     fontSize = 13.sp
                 )
@@ -361,15 +278,15 @@ private fun TrackingControls(
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981))
         ) {
-            Text("Iniciar actividad", fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.tracking_start), fontWeight = FontWeight.SemiBold)
         }
 
         TrackingStatus.RECORDING -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onClick = onPause, modifier = Modifier.weight(1f)) {
-                Text("Pausar")
+                Text(stringResource(R.string.tracking_pause))
             }
             Button(onClick = onFinish, modifier = Modifier.weight(1f), colors = finishColors) {
-                Text("Finalizar")
+                Text(stringResource(R.string.tracking_finish))
             }
         }
 
@@ -379,10 +296,10 @@ private fun TrackingControls(
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981))
             ) {
-                Text("Reanudar")
+                Text(stringResource(R.string.tracking_resume))
             }
             OutlinedButton(onClick = onFinish, modifier = Modifier.weight(1f)) {
-                Text("Finalizar")
+                Text(stringResource(R.string.tracking_finish))
             }
         }
 
@@ -390,7 +307,7 @@ private fun TrackingControls(
             onClick = onDismissSummary,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Cerrar resumen")
+            Text(stringResource(R.string.tracking_close_summary))
         }
 
         TrackingStatus.INTERRUPTED -> Unit
@@ -410,16 +327,18 @@ private fun InterruptedSessionCard(
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Text(
-                text = "Sesión sin terminar",
+                text = stringResource(R.string.tracking_interrupted_title),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF0F766E)
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Encontramos una actividad que no se cerró (la app se detuvo o el " +
-                    "teléfono apagó el proceso). Llevas ${uiState.distanceKm} km en " +
-                    "${uiState.elapsedTime}.",
+                text = stringResource(
+                    R.string.tracking_interrupted_message,
+                    uiState.distanceKm,
+                    uiState.elapsedTime
+                ),
                 color = Color.DarkGray,
                 fontSize = 13.sp
             )
@@ -430,10 +349,10 @@ private fun InterruptedSessionCard(
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981))
                 ) {
-                    Text("Reanudar")
+                    Text(stringResource(R.string.tracking_resume))
                 }
                 OutlinedButton(onClick = onDiscard, modifier = Modifier.weight(1f)) {
-                    Text("Descartar")
+                    Text(stringResource(R.string.tracking_discard))
                 }
             }
         }
@@ -449,13 +368,13 @@ private fun PermissionBanner(onRequestPermission: () -> Unit, modifier: Modifier
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = "Sin permiso de ubicación no podemos dibujar tu ruta.",
+                text = stringResource(R.string.tracking_permission_message),
                 color = Color(0xFF92400E),
                 fontSize = 13.sp
             )
             Spacer(modifier = Modifier.height(8.dp))
             TextButton(onClick = onRequestPermission) {
-                Text("Permitir ubicación")
+                Text(stringResource(R.string.tracking_permission_request))
             }
         }
     }
@@ -473,20 +392,29 @@ private fun SummaryDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Listo") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.tracking_summary_done)) }
         },
         dismissButton = if (isSaveError) {
             { TextButton(onClick = onRetrySave) { Text(stringResource(R.string.tracking_save_retry)) } }
         } else {
             null
         },
-        title = { Text("Actividad finalizada") },
+        title = { Text(stringResource(R.string.tracking_summary_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SummaryRow("Distancia", "${summary.distanceKm} km")
-                SummaryRow("Duración", summary.duration)
-                SummaryRow("Ritmo medio", "${summary.pace} min/km")
-                SummaryRow("Calorías estimadas", "${summary.calories} kcal")
+                SummaryRow(
+                    stringResource(R.string.metric_distance),
+                    stringResource(R.string.tracking_summary_distance_value, summary.distanceKm)
+                )
+                SummaryRow(stringResource(R.string.tracking_summary_duration), summary.duration)
+                SummaryRow(
+                    stringResource(R.string.tracking_summary_average_pace),
+                    stringResource(R.string.tracking_summary_pace_value, summary.pace)
+                )
+                SummaryRow(
+                    stringResource(R.string.tracking_summary_estimated_calories),
+                    stringResource(R.string.tracking_summary_calories_value, summary.calories)
+                )
                 saveMessage?.let { message ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (isSaving) {
@@ -518,12 +446,13 @@ private fun SummaryRow(label: String, value: String) {
 
 // ---------------------------------------------------------------- Utilidades
 
-private fun TrackingStatus.label(): String = when (this) {
-    TrackingStatus.IDLE -> "Listo para empezar"
-    TrackingStatus.RECORDING -> "Actividad en curso"
-    TrackingStatus.PAUSED -> "Actividad en pausa"
-    TrackingStatus.INTERRUPTED -> "Sesión sin terminar"
-    TrackingStatus.FINISHED -> "Actividad finalizada"
+@StringRes
+private fun TrackingStatus.labelRes(): Int = when (this) {
+    TrackingStatus.IDLE -> R.string.tracking_status_idle
+    TrackingStatus.RECORDING -> R.string.tracking_status_recording
+    TrackingStatus.PAUSED -> R.string.tracking_status_paused
+    TrackingStatus.INTERRUPTED -> R.string.tracking_status_interrupted
+    TrackingStatus.FINISHED -> R.string.tracking_status_finished
 }
 
 private fun hasLocationPermission(context: Context): Boolean =

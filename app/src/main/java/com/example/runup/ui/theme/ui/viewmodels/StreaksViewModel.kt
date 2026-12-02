@@ -1,22 +1,23 @@
 package com.example.runup.ui.theme.ui.viewmodels
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import com.example.runup.domain.model.DailyRecommendation
 import com.example.runup.domain.model.LoadLevel
 import com.example.runup.domain.model.StreakState
 import com.example.runup.domain.model.StreakStatus
 import com.example.runup.domain.model.TrainingLoad
-import com.example.runup.ui.theme.ui.common.headline
-import com.example.runup.ui.theme.ui.common.recoveryDescription
-import com.example.runup.ui.theme.ui.common.recoveryTitle
+import com.example.runup.ui.theme.ui.common.headlineRes
+import com.example.runup.ui.theme.ui.common.recoveryDescriptionRes
+import com.example.runup.ui.theme.ui.common.recoveryTitleRes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 data class StreaksUiState(
-    val headline: String,
-    val recoveryTitle: String,
-    val recoveryDescription: String,
+    @get:StringRes val headlineRes: Int,
+    @get:StringRes val recoveryTitleRes: Int,
+    @get:StringRes val recoveryDescriptionRes: Int,
     val loadProgress: Float
 ) {
     companion object {
@@ -25,9 +26,9 @@ data class StreaksUiState(
             recommendation: DailyRecommendation,
             loadProgress: Float
         ): StreaksUiState = StreaksUiState(
-            headline = streak.state.headline(),
-            recoveryTitle = recommendation.recoveryTitle(),
-            recoveryDescription = recommendation.recoveryDescription(),
+            headlineRes = streak.state.headlineRes(),
+            recoveryTitleRes = recommendation.recoveryTitleRes(),
+            recoveryDescriptionRes = recommendation.recoveryDescriptionRes(),
             loadProgress = loadProgress.coerceIn(0f, 1f)
         )
     }

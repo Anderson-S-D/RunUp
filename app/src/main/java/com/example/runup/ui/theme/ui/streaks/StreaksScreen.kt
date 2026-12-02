@@ -8,10 +8,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.runup.R
 import com.example.runup.ui.theme.ui.viewmodels.StreaksViewModel
 
 @Composable
@@ -22,7 +24,7 @@ fun StreaksScreen(viewModel: StreaksViewModel = viewModel()) {
         containerColor = Color(0xFF0D1321)
     ) { padding ->
         Column(modifier = Modifier.padding(padding).padding(20.dp).fillMaxSize()) {
-            Text("Rachas Adaptativas", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.streaks_title), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(24.dp))
 
             Card(
@@ -31,15 +33,15 @@ fun StreaksScreen(viewModel: StreaksViewModel = viewModel()) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
-                    Text(uiState.headline, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(stringResource(uiState.headlineRes), color = Color.White, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(uiState.recoveryTitle, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                    Text(uiState.recoveryDescription, color = Color.LightGray)
+                    Text(stringResource(uiState.recoveryTitleRes), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(uiState.recoveryDescriptionRes), color = Color.LightGray)
                 }
             }
             Spacer(modifier = Modifier.height(24.dp))
 
-            Text("Carga acumulada (7 días)", color = Color.White, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.streaks_accumulated_load), color = Color.White, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(16.dp))
             LinearProgressIndicator(
                 progress = { uiState.loadProgress },
@@ -48,9 +50,9 @@ fun StreaksScreen(viewModel: StreaksViewModel = viewModel()) {
                 trackColor = Color(0xFF1E293B)
             )
             Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Baja", color = Color.Gray, fontSize = 12.sp)
-                Text("Óptima", color = Color.Gray, fontSize = 12.sp)
-                Text("Alta", color = Color.Gray, fontSize = 12.sp)
+                Text(stringResource(R.string.streaks_load_low), color = Color.Gray, fontSize = 12.sp)
+                Text(stringResource(R.string.streaks_load_optimal), color = Color.Gray, fontSize = 12.sp)
+                Text(stringResource(R.string.streaks_load_high), color = Color.Gray, fontSize = 12.sp)
             }
         }
     }

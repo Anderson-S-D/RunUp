@@ -10,10 +10,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.runup.R
 import com.example.runup.ui.theme.ui.viewmodels.DashboardViewModel
 
 @Composable
@@ -27,8 +29,8 @@ fun DashboardScreen(
         containerColor = Color(0xFF0D1321)
     ) { padding ->
         Column(modifier = Modifier.padding(padding).padding(20.dp).fillMaxSize()) {
-            Text("¡Hola, ${uiState.userName}!", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Text("Listo para superar tus límites hoy \uD83D\uDCAA", color = Color.LightGray, fontSize = 14.sp)
+            Text(stringResource(R.string.dashboard_greeting, uiState.userName), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.dashboard_ready_message), color = Color.LightGray, fontSize = 14.sp)
             Spacer(modifier = Modifier.height(24.dp))
 
             Card(
@@ -38,10 +40,10 @@ fun DashboardScreen(
             ) {
                 Row(modifier = Modifier.padding(20.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Column {
-                        Text("Racha actual \uD83D\uDD25", color = Color.White)
+                        Text(stringResource(R.string.dashboard_current_streak), color = Color.White)
                         Text(uiState.streakDays.toString(), color = Color.White, fontSize = 48.sp, fontWeight = FontWeight.Bold)
-                        Text("días", color = Color.White)
-                        Text("¡Sigue así, imparable!", color = Color.White, fontSize = 12.sp)
+                        Text(stringResource(R.string.dashboard_days), color = Color.White)
+                        Text(stringResource(R.string.dashboard_streak_encouragement), color = Color.White, fontSize = 12.sp)
                     }
                 }
             }
@@ -53,13 +55,13 @@ fun DashboardScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Recomendación de hoy", color = Color.LightGray, fontSize = 12.sp)
-                    Text(uiState.recommendationTitle, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Text(uiState.recommendationDescription, color = Color.White, fontSize = 12.sp)
+                    Text(stringResource(R.string.dashboard_today_recommendation), color = Color.LightGray, fontSize = 12.sp)
+                    Text(stringResource(uiState.recommendationTitleRes), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(uiState.recommendationDescriptionRes), color = Color.White, fontSize = 12.sp)
                 }
             }
             Spacer(modifier = Modifier.height(24.dp))
-            Text("Resumen rápido", color = Color.White, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.dashboard_quick_summary), color = Color.White, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(8.dp))
 
             LazyVerticalGrid(
@@ -68,10 +70,10 @@ fun DashboardScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.weight(1f)
             ) {
-                item { MetricCard("Distancia", uiState.distanceKm, "km") }
-                item { MetricCard("Tiempo", uiState.duration, "h:m:s") }
-                item { MetricCard("Calorías", uiState.calories, "kcal") }
-                item { MetricCard("Carga (MET)", uiState.metMinutes, "uMET") }
+                item { MetricCard(stringResource(R.string.metric_distance), uiState.distanceKm, stringResource(R.string.unit_km)) }
+                item { MetricCard(stringResource(R.string.metric_time), uiState.duration, stringResource(R.string.unit_hms)) }
+                item { MetricCard(stringResource(R.string.metric_calories), uiState.calories, stringResource(R.string.unit_kcal)) }
+                item { MetricCard(stringResource(R.string.metric_load_met), uiState.metMinutes, stringResource(R.string.unit_umet)) }
             }
 
             Button(
@@ -80,7 +82,7 @@ fun DashboardScreen(
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF43F5E)),
                 shape = RoundedCornerShape(28.dp)
             ) {
-                Text("Iniciar actividad", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.dashboard_start_activity), fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

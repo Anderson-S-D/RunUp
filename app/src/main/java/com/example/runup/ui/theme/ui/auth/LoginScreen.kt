@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.runup.R
 import com.example.runup.ui.theme.ui.components.supportingMessage
 import com.example.runup.ui.theme.ui.viewmodels.LoginViewModel
 
@@ -45,13 +46,13 @@ fun LoginScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("runUp", color = Color.White, fontSize = 48.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.auth_logo), color = Color.White, fontSize = 48.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(48.dp))
 
         OutlinedTextField(
             value = uiState.email,
             onValueChange = viewModel::onEmailChange,
-            label = { Text("Correo electrónico", color = Color.Gray) },
+            label = { Text(stringResource(R.string.auth_email), color = Color.Gray) },
             isError = uiState.emailError != null,
             supportingText = supportingMessage(uiState.emailError),
             singleLine = true,
@@ -67,7 +68,7 @@ fun LoginScreen(
         OutlinedTextField(
             value = uiState.password,
             onValueChange = viewModel::onPasswordChange,
-            label = { Text("Contraseña", color = Color.Gray) },
+            label = { Text(stringResource(R.string.auth_password), color = Color.Gray) },
             isError = uiState.passwordError != null,
             supportingText = supportingMessage(uiState.passwordError),
             singleLine = true,
@@ -102,12 +103,12 @@ fun LoginScreen(
             if (uiState.isLoading) {
                 CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
             } else {
-                Text("Iniciar Sesión", fontSize = 18.sp, color = Color.White)
+                Text(stringResource(R.string.auth_login), fontSize = 18.sp, color = Color.White)
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
         TextButton(onClick = onNavigateToRegister, enabled = !uiState.isLoading) {
-            Text("¿No tienes cuenta? Regístrate", color = Color(0xFF10B981))
+            Text(stringResource(R.string.auth_no_account), color = Color(0xFF10B981))
         }
     }
 }
